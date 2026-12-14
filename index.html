@@ -116,7 +116,7 @@ textarea{font-family:inherit;font-size:14px;border:1px solid var(--line);border-
 .exh-r,.exh-l{width:55mm}.exh-l{text-align:left}.exh-c{flex:1;text-align:center}
 .exbig{font-size:24pt;font-weight:700;line-height:1.3}.exttl{font-size:14pt;font-weight:700}
 .expage .exmap{flex:1;min-height:0;display:flex;flex-direction:column}.expage .exmap .hallg{flex:1;min-height:0}.expage .exmap .desk{flex:1}.expage .exmap .seat b{font-size:11pt}
-.expage .board{background:#fff;color:#000;border:1pt solid #000;font-size:9pt;padding:1mm;margin:0 25% 3mm}
+.gsum{border:1pt solid #000;border-radius:4px;padding:3px 10px;font-size:10.5pt;line-height:1.5;min-width:110px}.gsum .gtot{border-top:1pt solid #000;font-weight:700;margin-top:2px}.expage .board{background:#fff;color:#000;border:1pt solid #000;font-size:9pt;padding:1mm;margin:0 25% 3mm}
 .expage .hallg{gap:5mm}.expage .hcol{gap:3mm}.expage .hrow{background:#eee;font-size:10pt}
 .expage .desk{border:1.3pt solid #000;background:#fff;min-height:0;padding:1mm 1mm 1mm 6mm}
 .expage .seat{border:.6pt solid #888;padding:1mm;cursor:default}.expage .seat b{font-size:10pt;white-space:normal}.expage .seat small{font-size:7.5pt;color:#000}
@@ -1812,7 +1812,7 @@ function exSeatClick(h,k,s){const e=EX();if(!EXSEL){if(e.halls[h].desks[k][s]){E
  const [h1,k1,s1]=EXSEL;EXSEL=null;if(!(h1===h&&k1===k&&s1===s)){const a=e.halls[h1].desks[k1][s1];e.halls[h1].desks[k1][s1]=e.halls[h].desks[k][s];e.halls[h].desks[k][s]=a;exNumber();save()}renderHalls()}
 function seatHTML(s,i,click,sel){return`<div class="seat ${sel?'sel':''} ${s?'':'empty'}" ${click?`onclick="${click}"`:''}>${s?`<b>${esc(s.n)}</b><small>${esc(cName(cById(s.c)))} · ${s.no||''}</small>`:'—'}</div>`}
 function hallGrid(h,inter){const e=EX(),L=hallL(h),H=e.halls[h];const rowsLbl=[tr('العمود الأيمن'),tr('العمود الأوسط'),tr('العمود الأيسر')];
- let out=`<div class="board">${tr('السبورة')}</div><div class="hallg" style="grid-template-columns:repeat(${L.rows},minmax(0,1fr))">`;
+ let out=`<div class="board">${hallLoc(h)?esc(hallLoc(h)):tr('القاعة')+' '+esc(String(hallNo(h)))}</div><div class="hallg" style="grid-template-columns:repeat(${L.rows},minmax(0,1fr))">`;
  for(let r=0;r<L.rows;r++){out+=`<div class="hcol"><div class="hrow">${L.rows===3?rowsLbl[r]:tr('العمود {0}',r+1)}</div>`;
   for(let d=0;d<L.desks;d++){const k=r*L.desks+d;const desk=H.desks[k]||[null,null];
    out+=`<div class="desk"><span class="dno">${k+1}</span>`+[0,1].slice(0,colPerOf(L,r)).map(s=>seatHTML(desk[s],s,inter?`exSeatClick(${h},${k},${s})`:'',inter&&EXSEL&&EXSEL[0]===h&&EXSEL[1]===k&&EXSEL[2]===s)).join('')+`</div>`}
@@ -1872,8 +1872,8 @@ function exPrint(kind){if(['order','sup','insp','aud','give','recv','absum','aft
  if(kind!=='sched'&&kind!=='inv'&&!e.halls.length){msg('exMsg',tr('وزّع الطلاب على القاعات أولاً.'),'bad');return}
  let html='',o='p';
  if(kind==='map'){const n=+$('exCopies').value||1;e.halls.forEach((H,h)=>{
-   const st=hallStudents(h);const byC={};st.forEach(s=>byC[s.c]=(byC[s.c]||0)+1);
-   const sum=`<table class="exsum"><tr><th>${tr('الشعبة')}</th>${Object.keys(byC).map(c=>`<td>${esc(cName(cById(c)))}</td>`).join('')}<th>${tr('المجموع')}</th></tr><tr><th>${tr('عدد الطلاب')}</th>${Object.values(byC).map(v=>`<td>${v}</td>`).join('')}<td><b>${st.length}</b></td></tr></table>`;
+   const st=hallStudents(h);const byG={};st.forEach(s=>{const g=cById(s.c).grade;byG[g]=(byG[g]||0)+1});
+   const sum=`<div class="gsum">${examGrades().filter(g=>byG[g]).map(g=>`<div>${esc(g)} : ${tr('{0} طالب',byG[g])}</div>`).join('')}<div class="gtot">${tr('المجموع')} : ${st.length}</div></div>`;
    const pg=exPage(exHead(tr('خريطة جلوس الطلاب')+locTxt(h),tr('القاعة')+' ('+hallNo(h)+')')+`<div class="exmap">${hallGrid(h,false)}</div>`+`<div class="exbot">${sum}${exFoot()}</div>`,'p');
    for(let c=0;c<n;c++)html+=pg})}
  if(kind==='cards'){const all=[];e.halls.forEach((H,h)=>hallStudents(h).forEach(s=>all.push([h,s])));
